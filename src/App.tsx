@@ -62,14 +62,31 @@ export default function App() {
     }
   };
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
     if (!generatedImage) return;
-    const a = document.createElement('a');
-    a.href = generatedImage;
-    a.download = `XGANGSTER_SPEC_${Date.now()}.png`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    
+    try {
+      const response = await fetch(generatedImage);
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `XGANGSTER_SPEC_${Date.now()}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Download failed:", error);
+      // Fallback for some browsers if fetch fails
+      const a = document.createElement('a');
+      a.href = generatedImage;
+      a.download = `XGANGSTER_SPEC_${Date.now()}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
   };
 
   return (
@@ -174,15 +191,15 @@ export default function App() {
               <p className="font-mono text-sm tracking-widest animate-pulse">SINTETIZANDO IMAGEM...</p>
             </div>
           ) : generatedImage ? (
-            <div className="relative h-full w-full flex items-center justify-center z-10 group">
+            <div className="relative h-full w-full flex flex-col items-center justify-center z-10 group">
               <img 
                 src={generatedImage} 
                 alt="Generated Spec Sheet" 
-                className="max-h-full max-w-full object-contain shadow-2xl shadow-black/50 border border-xg-gray"
+                className="max-h-[calc(100%-80px)] max-w-full object-contain shadow-2xl shadow-black/50 border border-xg-gray"
               />
               <button
                 onClick={handleDownload}
-                className="absolute bottom-4 right-4 bg-xg-red hover:bg-xg-red-hover text-white px-4 py-2 shadow-lg transition-all flex items-center gap-2 font-mono text-sm z-20"
+                className="mt-6 bg-xg-red hover:bg-xg-red-hover text-white px-6 py-3 shadow-lg transition-all flex items-center gap-2 font-mono text-sm z-20"
                 title="Download Image"
               >
                 <Download className="w-4 h-4" />
